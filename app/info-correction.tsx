@@ -70,33 +70,47 @@ export default function InfoCorrectionScreen() {
 
   const targetSpot = spots.find(s => s.spot_id === spotId);
 
-  const [field, setField] = useState<FieldKey | null>(null);
-  const [proposedValue, setProposedValue] = useState('');
+  // 여러 항목을 함께 고른다 — 정보가 통째로 틀린 곳도 있다(10/20 승일님).
+  // 고른 순서가 아니라 FIELDS 순서로 보여주고 저장한다.
+  const [selected, setSelected] = useState<FieldKey[]>([]);
+  const [values, setValues] = useState<Partial<Record<FieldKey, string>>>({});
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const selectedField = FIELDS.find(f => f.key === field);
+  const picked = FIELDS.filter(f => selected.includes(f.key));
+  const closedOnly = selected.includes('closed');
+
+  /** '이용 불가'는 혼자만 — 갈 수 없는 곳의 소개글을 고치는 건 의미가 없다 */
+  const toggle = (key: FieldKey) => {
+    setSelected(prev => {
+      if (prev.includes(key)) return prev.filter(k => k !== key);
+      if (key === 'closed') return ['closed'];
+      return [...prev.filter(k => k !== 'closed'), key];
+    });
+  };
+
   const canSubmit =
-    field !== null &&
+    picked.length > 0 &&
     !submitting &&
-    spotId &&
-    (!selectedField?.value || proposedValue.trim().length > 0);
+    !!spotId &&
+    picked.every(f => !f.value || (values[f.key] ?? '').trim().length > 0);
 
   const handleSubmit = async () => {
-    if (!canSubmit || !field) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     try {
-      await suggestEdit({
+      // 항목마다 한 건 — 어드민이 항목별로 '지금 값'과 비교해 반영·반려한다. 한 번에 넣어 일부만 남지 않게.
+      await suggestEdit(picked.map(f => ({
         spot_id: spotId,
-        field,
-        proposed_value: selectedField?.value ? proposedValue.trim() : '',
+        field: f.key,
+        proposed_value: f.value ? (values[f.key] ?? '').trim() : '',
         reason: reason.trim() || undefined,
-      });
+      })));
       track(EVENT.place_suggestion_submitted, {
         screen_name: 'info_correction',
         place_id: spotId,
-        suggestion_type: field,
-        // 장소 상세의 한 줄 블록(inline)과 ⋯ 메뉴(menu) 중 어디서 왔는지 — 블록 효과를 본다
+        suggestion_type: picked.map(f => f.key).join(','),
+        // 장소 정보 제목 줄(inline)과 ⋯ 메뉴(menu) 중 어디서 왔는지 — 새 진입점 효과를 본다
         source_screen: params.entry === 'inline' ? 'spot_detail_inline' : 'spot_detail_menu',
       });
       toast.success('수정 제안을 접수했어요. 운영자가 검토할게요');
@@ -141,47 +155,53 @@ export default function InfoCorrectionScreen() {
             </View>
           )}
 
-          {/* 어떤 정보 — 칩. 예전 라디오 목록(설명 줄 포함)은 6개만으로 화면을 넘겨
-              '제안하기'가 스크롤 밖으로 밀렸다. 설명은 고른 칩 아래 한 줄로만 보인다.
-              처음엔 아무것도 고르지 않는다 — 미리 골라 두면 확인 없이 그대로 보내 엉뚱한
-              항목으로 쌓인다. */}
+          {/* 어떤 정보 — 칩, 여러 개. 예전 라디오 목록(설명 줄 포함)은 6개만으로 화면을 넘겨
+              '제안하기'가 스크롤 밖으로 밀렸다. 처음엔 아무것도 고르지 않는다 — 미리 골라 두면
+              확인 없이 그대로 보내 엉뚱한 항목으로 쌓인다. */}
           <Text style={s.sectionLabel}>어떤 정보가 다른가요?</Text>
-          <View style={s.chipWrap} accessibilityRole="radiogroup">
+          <View style={s.chipWrap}>
             {FIELDS.map(f => {
-              const selected = field === f.key;
+              const on = selected.includes(f.key);
               return (
                 <TouchableOpacity
                   key={f.key}
-                  style={[s.chip, selected && s.chipOn]}
-                  onPress={() => setField(f.key)}
+                  style={[s.chip, on && s.chipOn]}
+                  onPress={() => toggle(f.key)}
                   activeOpacity={0.85}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
                   accessibilityHint={f.desc}
                 >
-                  <Text style={[s.chipLabel, selected && s.chipLabelOn]}>{f.label}</Text>
+                  <Text style={[s.chipLabel, on && s.chipLabelOn]}>{f.label}</Text>
                 </TouchableOpacity>
               );
             })}
           </View>
-          <Text style={s.chipDesc}>{selectedField ? selectedField.desc : '해당하는 항목을 하나 골라주세요'}</Text>
+          <Text style={s.chipDesc}>
+            {closedOnly
+              ? `${FIELDS.find(f => f.key === 'closed')!.desc} · 다른 항목과 함께 고를 수 없어요`
+              : '해당하는 항목을 모두 골라주세요 (여러 개 가능)'}
+          </Text>
 
-          {/* 고칠 내용 — 항목마다 제목·예시가 다르다. '이용 불가'는 없다 */}
-          {selectedField?.value && (
-            <View style={s.field}>
-              <Text style={s.sectionLabel}>{selectedField.value.label}</Text>
+          {/* 고칠 내용 — 고른 항목마다 하나씩. 제목·예시가 항목마다 다르다. '이용 불가'는 없다 */}
+          {picked.filter(f => f.value).map(f => (
+            <View key={f.key} style={s.field}>
+              <Text style={s.sectionLabel}>
+                {f.label} <Text style={s.valueSub}>· {f.value!.label}</Text>
+              </Text>
               <TextInput
                 style={[s.textInput, s.valueInput]}
-                placeholder={selectedField.value.placeholder}
+                placeholder={f.value!.placeholder}
                 placeholderTextColor={Colors.text.tertiary}
-                value={proposedValue}
-                onChangeText={setProposedValue}
+                value={values[f.key] ?? ''}
+                onChangeText={(t) => setValues(v => ({ ...v, [f.key]: t }))}
                 multiline
                 maxLength={200}
                 textAlignVertical="top"
+                accessibilityLabel={`${f.label} ${f.value!.label}`}
               />
             </View>
-          )}
+          ))}
 
           {/* 추가 사유 */}
           <View style={s.field}>
@@ -257,6 +277,7 @@ const s = StyleSheet.create({
   chipOn: { borderColor: Colors.brand.primary, backgroundColor: Colors.brand.subtle },
   chipLabel: { ...Typography.label.m, color: Colors.text.primary },
   chipLabelOn: { color: Colors.brand.accent, fontWeight: '700' },
+  valueSub: { ...Typography.label.m, color: Colors.text.tertiary, fontWeight: '400' },
   chipDesc: { ...Typography.caption, color: Colors.text.tertiary, marginTop: Spacing[8], marginBottom: Spacing[20] },
 
   field: { marginBottom: Spacing[20] },

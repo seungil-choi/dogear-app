@@ -87,6 +87,10 @@ export interface PawCheckinServerResult {
   regularStatus?: SpotVisitSummary['regular_status'];
 }
 
+type EditSuggestionInput = {
+  spot_id: string; field: string; proposed_value: string; reason?: string; proposed_image_url?: string;
+};
+
 interface AppState {
   // Auth
   user: User | null;
@@ -215,7 +219,8 @@ interface AppState {
   isUserBlocked: (user_id: string) => boolean;
 
   // 정보 수정 제안 (어드민 IA "신고 > 정보 수정 제안" 큐로 들어감)
-  suggestEdit: (input: { spot_id: string; field: string; proposed_value: string; reason?: string; proposed_image_url?: string }) => Promise<void>;
+  //   배열로 주면 한 번의 insert로 모두 넣는다(정보 수정 제안은 여러 항목을 한꺼번에 낸다 — 일부만 저장되지 않게)
+  suggestEdit: (input: EditSuggestionInput | EditSuggestionInput[]) => Promise<void>;
 
   // Supabase 연동 actions
   setUser: (user: User | null) => void;
@@ -664,19 +669,20 @@ const storeImpl: StateCreator<AppState> = (set, get) => ({
   suggestEdit: async (input) => {
     const { dog, user } = get();
     if (IS_REAL_AUTH && (dog || user)) {
-      const { error } = await supabase.from('edit_suggestions').insert({
-        spot_id: input.spot_id,
+      const inputs = Array.isArray(input) ? input : [input];
+      const { error } = await supabase.from('edit_suggestions').insert(inputs.map(i => ({
+        spot_id: i.spot_id,
         suggester_dog_id: dog?.dog_id ?? null,
         suggester_user_id: user?.user_id ?? null,
-        field: input.field,
-        proposed_value: input.proposed_value,
-        reason: input.reason ?? null,
+        field: i.field,
+        proposed_value: i.proposed_value,
+        reason: i.reason ?? null,
         // ⚠️ DB 제약(edit_suggestions_photo_shape): field='photo'면 반드시 있어야 하고,
         //    아니면 반드시 null이어야 한다. undefined를 그대로 보내면 컬럼이 빠져
         //    기본값 null이 되므로 사진 제안이 조용히 거부된다.
-        proposed_image_url: input.proposed_image_url ?? null,
+        proposed_image_url: i.proposed_image_url ?? null,
         status: 'pending',
-      });
+      })));
       if (error) {
         reportError(new Error(`edit_suggestions insert failed: ${(error as any)?.message ?? error}`), 'handled');
         throw error;
