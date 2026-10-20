@@ -408,7 +408,7 @@ export default function SpotDetailScreen() {
     ]);
     if (idx === 0) handleShare();
     else if (idx === 1) router.push({ pathname: '/suggest-photo', params: { spot_id: id } });
-    else if (idx === 2) router.push({ pathname: '/info-correction', params: { spot_id: id } });
+    else if (idx === 2) router.push({ pathname: '/info-correction', params: { spot_id: id, entry: 'menu' } });
     else if (idx === 3) router.push({ pathname: '/report', params: { target_type: 'spot', target_id: id } });
   }, [vm, id, router, handleShare]);
 
@@ -640,6 +640,28 @@ export default function SpotDetailScreen() {
           </View>
             );
           })()}
+
+          {/* 정보 수정 제안 — 한 줄 블록 (2026-10-20)
+              ⋯ 메뉴 안에만 있으면 거의 아무도 찾지 못했다. 카카오맵·골프존·집지켜처럼
+              정보 표 바로 아래에 둔다 — 지도 아래로 내리면 '무엇을 고치자는지'가 끊긴다.
+              질문을 함께 둔다: 버튼만 있으면 '내가 쓴 걸 고치는 건가'로 읽힌다.
+              작게 둔다: 이 화면의 주인공은 발도장이다. */}
+          {!vm.is_pending_review && (
+            <TouchableOpacity
+              style={s.correctionRow}
+              onPress={() => router.push({ pathname: '/info-correction', params: { spot_id: id, entry: 'inline' } })}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="실제와 다른 정보가 있나요? 정보 수정 제안하기"
+            >
+              <Text style={s.correctionQ}>실제와 다른 정보가 있나요?</Text>
+              {/* 주소 '복사'와 같은 브랜드 칩 — Deep Orange 글자만 두면 갈색으로 탁해 보였다(10/20 승일님) */}
+              <View style={s.correctionCta}>
+                <Icon name="edit" size={13} color={Colors.brand.primary} />
+                <Text style={s.correctionCtaText}>정보 수정 제안</Text>
+              </View>
+            </TouchableOpacity>
+          )}
 
           {/* 위치 — 지도와 액션을 한 카드로 묶는다.
               지도 따로, 버튼 따로 두면 둘이 남남처럼 보인다. 버튼을 카드 안 아래쪽에
@@ -1168,6 +1190,25 @@ const s = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
   },
+  // ── 정보 수정 제안 한 줄 ──
+  correctionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    // 표에 붙고 지도와는 띄운다 — 섹션 gap(14)+지도 marginTop(12)이 아래로 커서 아래만 당긴다
+    marginTop: -Spacing[4],
+    marginBottom: -Spacing[12],
+    paddingHorizontal: Spacing[4],
+    minHeight: 44,
+  },
+  correctionQ: { ...Typography.label.m, color: Colors.text.tertiary },
+  correctionCta: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    paddingHorizontal: Spacing[10], paddingVertical: 6,
+    borderRadius: Radius.round,
+    backgroundColor: Colors.brand.subtle,
+  },
+  correctionCtaText: { ...Typography.label.s, color: Colors.brand.primary, fontWeight: '600' },
   // ── 위치 카드 — 지도 + 액션 한 벌 ──
   mapCard: {
     width: '100%',

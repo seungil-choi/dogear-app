@@ -27,19 +27,43 @@ import { Colors, Typography, Spacing, Radius, Layout } from '../src/constants/to
 import { Icon } from '../src/components/common/Icon';
 import { useAppStore } from '../src/store/useAppStore';
 
-type FieldKey = 'name' | 'category' | 'address' | 'closed' | 'other';
+/**
+ * 제안 항목 (2026-10-20 개편)
+ *
+ * 예전 항목(장소명·카테고리·주소·폐쇄·기타)은 운영 데이터 기준이었다. 그런데 주소는
+ * 공공데이터라 틀릴 일이 거의 없고, 견주가 실제로 가서 "다르다"고 느끼는 건 소개글·
+ * 편의시설·반려견 규칙 쪽이다. 장소 상세에 보이는 정보 순서대로 다시 짰다.
+ *
+ * ⚠️ 장소 분위기는 항목에 없다 — 운영자가 쓴 값이 아니라 발도장 태그를 모은 숫자라
+ *    고칠 대상이 아니다. 다르게 느꼈다면 발도장을 남기면 된다.
+ * ⚠️ key는 DB 제약(edit_suggestions_field_check)과 어드민 FIELD_LABEL에 그대로 쓰인다.
+ *    'closed'는 어드민에서 반영하면 장소가 숨김으로 바뀐다(admin_apply_edit_suggestion).
+ *    나머지 새 항목은 자동 반영 대상이 없어, 운영자가 장소를 직접 고친 뒤 제안을 닫는다.
+ */
+type FieldKey = 'description' | 'facilities' | 'pet_rules' | 'closed' | 'basic_info' | 'other';
 
-const FIELDS: { key: FieldKey; label: string; desc: string; needsValue: boolean }[] = [
-  { key: 'name',     label: '장소명',          desc: '이름이 다르거나 정확하지 않아요',         needsValue: true  },
-  { key: 'category', label: '카테고리',        desc: '공원/산책로/쉼터 등 분류가 잘못됐어요',   needsValue: true  },
-  { key: 'address',  label: '주소',            desc: '주소가 정확하지 않거나 위치가 달라요',    needsValue: true  },
-  { key: 'closed',   label: '폐쇄/존재하지 않음', desc: '실제로 가보니 없는 곳이에요',         needsValue: false },
-  { key: 'other',    label: '기타',            desc: '그 밖의 정보 수정 제안',                  needsValue: true  },
+const FIELDS: {
+  key: FieldKey; label: string; desc: string;
+  /** 입력란 제목·예시. null이면 입력란 없이 추가 설명만 받는다 */
+  value: { label: string; placeholder: string } | null;
+}[] = [
+  { key: 'description', label: '소개글',        desc: '설명이 지금 모습과 맞지 않아요',
+    value: { label: '올바른 소개', placeholder: '예: 잔디 구역은 공사 중이라 강변 길만 걸을 수 있어요' } },
+  { key: 'facilities',  label: '편의시설',      desc: '음수대·그늘·벤치 등이 있거나 없어요',
+    value: { label: '달라진 편의시설', placeholder: '예: 음수대가 없어졌어요 / 배변봉투함이 생겼어요' } },
+  { key: 'pet_rules',   label: '반려견 규칙',   desc: '출입 금지, 목줄, 대형견 제한 등이 달라요',
+    value: { label: '실제 규칙', placeholder: '예: 잔디밭은 반려견 출입 금지 표지판이 있어요' } },
+  { key: 'closed',      label: '이용 불가',     desc: '폐업·공사·이전으로 지금 갈 수 없어요',
+    value: null },
+  { key: 'basic_info',  label: '이름·분류·전화', desc: '장소 이름이나 종류, 연락처가 틀려요',
+    value: { label: '올바른 정보', placeholder: '예: 전화번호가 02-000-0000으로 바뀌었어요' } },
+  { key: 'other',       label: '기타',          desc: '그 밖에 바로잡을 내용',
+    value: { label: '수정 내용', placeholder: '수정할 내용을 적어주세요' } },
 ];
 
 export default function InfoCorrectionScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ spot_id?: string }>();
+  const params = useLocalSearchParams<{ spot_id?: string; entry?: string }>();
   const spotId = params.spot_id || '';
   const spots = useAppStore(s => s.spots);
   const suggestEdit = useAppStore(s => s.suggestEdit);
@@ -56,7 +80,7 @@ export default function InfoCorrectionScreen() {
     field !== null &&
     !submitting &&
     spotId &&
-    (!selectedField?.needsValue || proposedValue.trim().length > 0);
+    (!selectedField?.value || proposedValue.trim().length > 0);
 
   const handleSubmit = async () => {
     if (!canSubmit || !field) return;
@@ -65,13 +89,15 @@ export default function InfoCorrectionScreen() {
       await suggestEdit({
         spot_id: spotId,
         field,
-        proposed_value: selectedField?.needsValue ? proposedValue.trim() : '',
+        proposed_value: selectedField?.value ? proposedValue.trim() : '',
         reason: reason.trim() || undefined,
       });
       track(EVENT.place_suggestion_submitted, {
         screen_name: 'info_correction',
         place_id: spotId,
         suggestion_type: field,
+        // 장소 상세의 한 줄 블록(inline)과 ⋯ 메뉴(menu) 중 어디서 왔는지 — 블록 효과를 본다
+        source_screen: params.entry === 'inline' ? 'spot_detail_inline' : 'spot_detail_menu',
       });
       toast.success('수정 제안을 접수했어요. 운영자가 검토할게요');
       router.back();
@@ -115,46 +141,44 @@ export default function InfoCorrectionScreen() {
             </View>
           )}
 
-          {/* 어떤 정보 */}
-          <Text style={s.sectionLabel}>어떤 정보가 잘못됐나요?</Text>
-          <View style={s.fieldList}>
+          {/* 어떤 정보 — 칩. 예전 라디오 목록(설명 줄 포함)은 6개만으로 화면을 넘겨
+              '제안하기'가 스크롤 밖으로 밀렸다. 설명은 고른 칩 아래 한 줄로만 보인다.
+              처음엔 아무것도 고르지 않는다 — 미리 골라 두면 확인 없이 그대로 보내 엉뚱한
+              항목으로 쌓인다. */}
+          <Text style={s.sectionLabel}>어떤 정보가 다른가요?</Text>
+          <View style={s.chipWrap} accessibilityRole="radiogroup">
             {FIELDS.map(f => {
               const selected = field === f.key;
               return (
                 <TouchableOpacity
                   key={f.key}
-                  style={[s.fieldRow, selected && s.fieldRowSelected]}
+                  style={[s.chip, selected && s.chipOn]}
                   onPress={() => setField(f.key)}
                   activeOpacity={0.85}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityHint={f.desc}
                 >
-                  <View style={[s.radio, selected && s.radioOn]}>
-                    {selected && <View style={s.radioDot} />}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[s.fieldLabel, selected && s.fieldLabelSelected]}>{f.label}</Text>
-                    <Text style={s.fieldDesc}>{f.desc}</Text>
-                  </View>
+                  <Text style={[s.chipLabel, selected && s.chipLabelOn]}>{f.label}</Text>
                 </TouchableOpacity>
               );
             })}
           </View>
+          <Text style={s.chipDesc}>{selectedField ? selectedField.desc : '해당하는 항목을 하나 골라주세요'}</Text>
 
-          {/* 제안 값 */}
-          {selectedField?.needsValue && (
+          {/* 고칠 내용 — 항목마다 제목·예시가 다르다. '이용 불가'는 없다 */}
+          {selectedField?.value && (
             <View style={s.field}>
-              <Text style={s.sectionLabel}>올바른 값</Text>
+              <Text style={s.sectionLabel}>{selectedField.value.label}</Text>
               <TextInput
-                style={s.textInput}
-                placeholder={
-                  field === 'name'     ? '예: 망원한강공원' :
-                  field === 'address'  ? '예: 서울특별시 마포구 마포나루길 467' :
-                  field === 'category' ? '예: 수변공원 / 어린이공원' :
-                  '수정 내용을 적어주세요'
-                }
+                style={[s.textInput, s.valueInput]}
+                placeholder={selectedField.value.placeholder}
                 placeholderTextColor={Colors.text.tertiary}
                 value={proposedValue}
                 onChangeText={setProposedValue}
-                maxLength={120}
+                multiline
+                maxLength={200}
+                textAlignVertical="top"
               />
             </View>
           )}
@@ -164,7 +188,7 @@ export default function InfoCorrectionScreen() {
             <Text style={s.sectionLabel}>추가 설명 (선택)</Text>
             <TextInput
               style={[s.textInput, s.textArea]}
-              placeholder="예: 표지판 사진을 봤어요 / 주변에서 자주 지나가는데 ..."
+              placeholder="예: 지난 주말에 다녀왔어요"
               placeholderTextColor={Colors.text.tertiary}
               value={reason}
               onChangeText={setReason}
@@ -223,27 +247,17 @@ const s = StyleSheet.create({
 
   sectionLabel: { ...Typography.label.l, color: Colors.text.primary, marginBottom: Spacing[10], fontWeight: '700' },
 
-  fieldList: { gap: Spacing[8], marginBottom: Spacing[24] },
-  fieldRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: Spacing[12],
-    paddingHorizontal: Spacing[14], paddingVertical: Spacing[12],
-    borderRadius: Radius.l,
-    borderWidth: 1.5, borderColor: Colors.border.subtle,
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing[6] },
+  chip: {
+    paddingHorizontal: Spacing[12], paddingVertical: Spacing[8],
+    borderRadius: Radius.round,
+    borderWidth: 1.5, borderColor: Colors.border.default,
     backgroundColor: Colors.surface.default,
   },
-  fieldRowSelected: { borderColor: Colors.brand.primary, backgroundColor: Colors.brand.subtle },
-  fieldLabel: { ...Typography.label.l, color: Colors.text.primary },
-  fieldLabelSelected: { color: Colors.brand.primary, fontWeight: '700' },
-  fieldDesc: { ...Typography.caption, color: Colors.text.tertiary, marginTop: 2 },
-
-  radio: {
-    width: 20, height: 20, borderRadius: 10,
-    borderWidth: 2, borderColor: Colors.border.strong,
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: 2,
-  },
-  radioOn: { borderColor: Colors.brand.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.brand.primary },
+  chipOn: { borderColor: Colors.brand.primary, backgroundColor: Colors.brand.subtle },
+  chipLabel: { ...Typography.label.m, color: Colors.text.primary },
+  chipLabelOn: { color: Colors.brand.accent, fontWeight: '700' },
+  chipDesc: { ...Typography.caption, color: Colors.text.tertiary, marginTop: Spacing[8], marginBottom: Spacing[20] },
 
   field: { marginBottom: Spacing[20] },
   textInput: {
@@ -254,6 +268,11 @@ const s = StyleSheet.create({
     ...Typography.body.m,
     color: Colors.text.primary,
     backgroundColor: Colors.surface.default,
+  },
+  valueInput: {
+    height: 72,
+    paddingTop: Spacing[12],
+    paddingBottom: Spacing[12],
   },
   textArea: {
     height: 100,
