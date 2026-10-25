@@ -11,6 +11,7 @@ import { AppState } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { signOutEverywhereOrLocal } from '@/lib/signOut';
+import { severSocialSessions } from '@/lib/socialSession';
 
 /** 너무 잦은 조회를 막는 최소 간격 */
 const MIN_INTERVAL_MS = 60_000;
@@ -41,6 +42,8 @@ export function useAccountStatusRefresh() {
         const { data: s } = await supabase.auth.getSession();
         if (!s.session || s.session.user.id !== user.auth_id) return;
         await signOutEverywhereOrLocal().catch(() => {});
+        // 소셜 SDK 세션도 끊는다 — 다른 로그아웃 경로와 같게(남기면 같은 카카오/구글 계정으로 바로 재로그인)
+        await severSocialSessions().catch(() => {});
         useAppStore.getState().logout();
         return;
       }

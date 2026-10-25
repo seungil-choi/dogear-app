@@ -35,6 +35,7 @@ import {
   AppleLogo, GoogleLogo, KakaoLogo, NaverLogo,
 } from '../../src/components/common/SnsLogos';
 import { isNaverLoginEnabled, signInWithNaver } from '../../src/lib/naverLogin';
+import { shouldSelectKakaoAccount, clearKakaoSelectAccount } from '../../src/lib/socialSession';
 import { supabase } from '../../src/lib/supabase';
 import { serverConsentState } from '../../src/lib/consent';
 import { reportError } from '../../src/utils/errorReporter';
@@ -250,11 +251,14 @@ export default function LoginScreen() {
       //  ⚠️ idToken 반환은 카카오 개발자센터에서 OpenID Connect 활성화가 전제.
       //     구글/애플과 동일한 signInWithIdToken 경로로 통일 (엣지펑션 브리지 제거).
       const { login } = await import('@react-native-kakao/user');
-      const result = await login();
+      // 직접 로그아웃한 다음 첫 로그인만 계정 선택 — 평소엔 카카오톡 간편 로그인(src/lib/socialSession.ts)
+      const selectAccount = await shouldSelectKakaoAccount();
+      const result = await login(selectAccount ? { useKakaoAccountLogin: true, prompts: ['SelectAccount'] } : undefined);
       const idToken = (result as any).idToken;
       if (!idToken) { reportAuthFailure('kakao', 'no-idtoken'); notify(AUTH.socialFailed('카카오')); return; }
       const { error } = await supabase.auth.signInWithIdToken({ provider: 'kakao', token: idToken });
       if (error) { reportAuthFailure('kakao', 'supabase', error); notify(AUTH.socialFailed('카카오')); return; }
+      if (selectAccount) await clearKakaoSelectAccount();
       proceedAfterAuth();
     } catch (e: any) {
       if (e?.code === 'E_CANCELLED_OPERATION' || /cancel/i.test(e?.message ?? '')) return;   // 취소 → 침묵

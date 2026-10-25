@@ -20,13 +20,39 @@ type SeverOptions = {
   unlink?: boolean;
 };
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ensureSocialSdks } from './socialInit';
 import { reportError } from '../utils/errorReporter';
+
+/**
+ * 로그아웃 직후 첫 카카오 로그인은 계정 선택 화면을 띄운다 (2026-10-25 승일님, B안).
+ *
+ * SDK logout은 **우리 앱 토큰만** 지운다. 휴대폰의 카카오톡은 그대로 로그인돼 있어서,
+ * 다음 로그인 때 카카오톡이 확인 화면 없이 바로 돌아온다 — 어느 계정인지 볼 틈도,
+ * 다른 계정으로 바꿀 방법도 없다. 그래서 직접 로그아웃(·탈퇴·이용 제한)한 다음 한 번만
+ * 카카오 계정 로그인의 '계정 선택'으로 보낸다. 평소 로그인은 카카오톡 간편 로그인 그대로.
+ *
+ * ⚠️ 계정 선택(SelectAccount)은 카카오 **계정** 로그인에서만 동작한다. 카카오톡 로그인에서는
+ *    라이브러리가 prompts를 무시한다(@react-native-kakao/user 2.4.6 Android 코드 확인).
+ */
+const KAKAO_SELECT_NEXT_KEY = 'dogear:kakao-select-account-next:v1';
+
+export async function shouldSelectKakaoAccount(): Promise<boolean> {
+  try { return (await AsyncStorage.getItem(KAKAO_SELECT_NEXT_KEY)) === '1'; } catch { return false; }
+}
+
+export async function clearKakaoSelectAccount(): Promise<void> {
+  try { await AsyncStorage.removeItem(KAKAO_SELECT_NEXT_KEY); } catch { /* 다음에 한 번 더 고르게 될 뿐 */ }
+}
 
 export async function severSocialSessions(options: SeverOptions = {}): Promise<void> {
   // 로그인 화면을 거치지 않고(세션 복원) 들어온 경우에도 SDK가 초기화돼 있어야 logout/unlink가 동작한다
   ensureSocialSdks();
-  await Promise.allSettled([severKakao(options), severGoogle(options)]);
+  await Promise.allSettled([
+    severKakao(options),
+    severGoogle(options),
+    AsyncStorage.setItem(KAKAO_SELECT_NEXT_KEY, '1'),
+  ]);
 }
 
 async function severKakao({ unlink }: SeverOptions): Promise<void> {
