@@ -70,7 +70,7 @@ export default function TypeTestScreen() {
   useEffect(() => {
     if (dogs.length === 0) {
       toast.info('테스트 결과를 남길 강아지를 먼저 등록해 주세요');
-      router.replace('/(auth)/dog-setup' as any);
+      router.replace({ pathname: '/(auth)/dog-setup', params: { returnTo: 'type-test', test: testKey } } as any);
     }
   }, [dogs.length, router]);
 

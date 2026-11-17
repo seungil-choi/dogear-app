@@ -53,7 +53,7 @@ export function TypeTestSection({ dog }: { dog: Dog | null }) {
     }
     if (!dog) {
       toast.info('결과를 남길 강아지를 먼저 등록해 주세요');
-      router.push('/(auth)/dog-setup' as any);
+      router.push({ pathname: '/(auth)/dog-setup', params: { returnTo: 'type-test', test: t.key } } as any);
       return;
     }
     const done = results[t.key];

@@ -61,7 +61,8 @@ export default function DogSetupScreen() {
 
   // 온보딩 연속 흐름에서 왔는지. 그 경우에만 '건너뛰기'가 의미가 있다
   // (직접 들어온 사람에겐 건너뛸 다음 단계가 없고, 대신 '취소'로 되돌아가면 된다).
-  const params = useLocalSearchParams<{ from?: string }>();
+  // returnTo=type-test&test=<키> — 유형 테스트에서 '강아지 먼저 등록'으로 왔으면 등록 뒤 그 테스트로 돌려보낸다
+  const params = useLocalSearchParams<{ from?: string; returnTo?: string; test?: string }>();
   const isOnboarding = params.from === 'onboarding';
 
   const [name, setName] = useState('');
@@ -162,6 +163,7 @@ export default function DogSetupScreen() {
       }
     }
 
+    let createdDogId: string | undefined;
     if (IS_REAL_AUTH && owner) {
       // 실 환경: Supabase dogs 테이블에 저장 → DB 생성 UUID 사용
       const { data, error } = await supabase
@@ -217,6 +219,7 @@ export default function DogSetupScreen() {
         created_at: data.created_at,
       };
       registerDog(newDog);
+      createdDogId = newDog.dog_id;
     } else {
       // 목업 환경: 로컬 ID 사용
       const newDog: Dog = {
@@ -235,6 +238,7 @@ export default function DogSetupScreen() {
         is_active: true,
       };
       registerDog(newDog);
+      createdDogId = newDog.dog_id;
     }
 
     completeOnboarding();
@@ -249,6 +253,11 @@ export default function DogSetupScreen() {
     });
     // 성공에는 반드시 짧은 확인을 준다(§4.5) — 이전엔 아무 말 없이 화면만 바뀌었다
     toast.success(OK.dogCreated(name.trim()));
+    // 유형 테스트에서 왔으면 방금 등록한 강아지로 그 테스트를 이어서 연다
+    if (params.returnTo === 'type-test' && params.test && createdDogId) {
+      router.replace({ pathname: '/type-test', params: { test: params.test, dogId: createdDogId } } as any);
+      return;
+    }
     // 등록 완료 후 바로 홈으로 (OS 위치·알림 권한은 홈 진입 시 자동 요청)
     router.replace('/(tabs)');
   };

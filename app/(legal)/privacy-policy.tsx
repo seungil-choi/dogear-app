@@ -9,8 +9,11 @@ import React from 'react';
 import { LegalScreen, LegalSection } from '../../src/components/common/LegalScreen';
 
 /*
- * 시행일 2026.10.25 — 첫 개정(2026.10.17 공지, 7일 전). 이전본(2026.09.22)은
- * docs/legal/privacy-policy-20260922.html에 그대로 보관한다.
+ * 시행일 2026.11.24 — 두 번째 개정(1.1 유형 테스트 결과, 2026.11.17 공지, 7일 전).
+ *   직전본(2026.10.25)은 docs/legal/privacy-policy-20261025.html, 최초본(2026.09.22)은
+ *   docs/legal/privacy-policy-20260922.html에 그대로 보관한다.
+ *
+ * 첫 개정(2026.10.25, 2026.10.17 공지):
  *
  * 이번 개정: 앱 이용 분석(GA4, 안드로이드) · 웹사이트 쿠키 안내 통합(구 cookies.html) ·
  *   위탁/국외이전 보완(카카오 지도·Vercel·FCM/APNs) · 이용 기록 항목과 보유 기간 구체화(1.0.2 감사 P2-20).
@@ -26,9 +29,8 @@ import { LegalScreen, LegalSection } from '../../src/components/common/LegalScre
  *
  * 미완료: 법무 검토.
  *
- * ⚠️ 1.1 개정분(유형 테스트 결과 — §1·§2·§3②-2·§7, planning/34·36) 반영됨.
- *    출시 전에 ① 시행일(effectiveDate)을 1.1 시행일로 바꾸고 ② 시행 7일 전 공지사항으로 고지하고
- *    ③ 시행일에 docs/legal/privacy-policy.html도 같은 문안으로 바꾼다.
+ * 1.1 개정분(유형 테스트 결과 — §1·§2·§3②-2·§7, planning/34·36): 시행일 2026.11.24로 확정(2026-11-17).
+ *    ② 공지사항 고지(11/17) ③ 시행일에 docs/legal/privacy-policy.html 교체 — 앱 출시와 별개로 챙긴다.
  */
 
 const SECTIONS: LegalSection[] = [
@@ -115,7 +117,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: '17. 변경 고지',
     body:
-      '본 처리방침은 시행일로부터 적용되며, 법령·정책 변경에 따라 개정될 경우 시행 7일 전(이용자 권리에 중대한 변경이 있는 경우 30일 전)부터 앱 내 공지사항과 웹사이트를 통해 안내드립니다.\n\n[개정 이력]\n• 2026.09.22 제정\n• 2026.10.25 개정 — 앱 이용 분석(Google Analytics) 추가, 웹사이트 쿠키 안내 통합(제11절), 처리 위탁·국외이전 보완(카카오 지도, Vercel, 푸시 전달 경로), 서비스 이용 기록의 항목과 보유 기간 구체화, 사진 메타데이터 제거 명시, 네이버 로그인 추가\n이전 버전은 dogear.pet/legal/privacy-policy-20260922.html에서 확인하실 수 있습니다.',
+      '본 처리방침은 시행일로부터 적용되며, 법령·정책 변경에 따라 개정될 경우 시행 7일 전(이용자 권리에 중대한 변경이 있는 경우 30일 전)부터 앱 내 공지사항과 웹사이트를 통해 안내드립니다.\n\n[개정 이력]\n• 2026.09.22 제정\n• 2026.10.25 개정 — 앱 이용 분석(Google Analytics) 추가, 웹사이트 쿠키 안내 통합(제11절), 처리 위탁·국외이전 보완(카카오 지도, Vercel, 푸시 전달 경로), 서비스 이용 기록의 항목과 보유 기간 구체화, 사진 메타데이터 제거 명시, 네이버 로그인 추가\n• 2026.11.24 개정 — 유형 테스트 결과(테스트 종류, 결과 유형, 저장 시각)의 수집·이용 목적·보유 기간 추가, 산책 친구 찾기 공개 설정이 켜진 경우 유형 테스트 결과도 함께 보이는 점 명시\n이전 버전은 dogear.pet/legal/privacy-policy-20261025.html, dogear.pet/legal/privacy-policy-20260922.html에서 확인하실 수 있습니다.',
   },
   {
     title: '18. 사업자 정보',
@@ -128,12 +130,12 @@ export default function PrivacyPolicyScreen() {
   return (
     <LegalScreen
       title="개인정보 처리방침"
-      effectiveDate="2026.10.25"
+      effectiveDate="2026.11.24"
       sections={SECTIONS}
       revision={{
-        effectiveAt: '2026-10-25T00:00:00+09:00',
-        previousDate: '2026.09.22',
-        previousUrl: 'https://dogear.pet/legal/privacy-policy-20260922.html',
+        effectiveAt: '2026-11-24T00:00:00+09:00',
+        previousDate: '2026.10.25',
+        previousUrl: 'https://dogear.pet/legal/privacy-policy-20261025.html',
       }}
     />
   );
