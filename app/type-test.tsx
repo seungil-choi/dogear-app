@@ -50,7 +50,8 @@ async function shareFile(uri: string) {
 
 export default function TypeTestScreen() {
   const router = useRouter();
-  const { test: testKey, dogId } = useLocalSearchParams<{ test: string; dogId?: string }>();
+  // view = 저장된 결과 키 — 마이페이지 '결과 보기'로 들어오면 그 결과의 상세부터 연다
+  const { test: testKey, dogId, view } = useLocalSearchParams<{ test: string; dogId?: string; view?: string }>();
   const dogs = useAppStore(s => s.dogs);
   const activeDog = useAppStore(s => s.activeDog);
 
@@ -167,7 +168,7 @@ export default function TypeTestScreen() {
     return false;
   }, []);
 
-  const url = test ? inAppUrl(test) : null;
+  const url = test ? inAppUrl(test, view) : null;
 
   return (
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>

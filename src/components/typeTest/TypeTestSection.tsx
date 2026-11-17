@@ -65,7 +65,8 @@ export function TypeTestSection({ dog }: { dog: Dog | null }) {
       { label: '결과 보기' },
       { label: '다시 하기' },
     ]);
-    if (idx === 0) router.push('/dog-detail' as any);
+    // 결과 보기 = 저장된 결과의 유형 상세(웹 ?view=). 예전엔 강아지 상세로 가서 '왜 프로필로 가냐'는 지적을 받았다
+    if (idx === 0) router.push({ pathname: '/type-test', params: { test: t.key, dogId: dog.dog_id, view: done.result_key } } as any);
     if (idx === 1) router.push({ pathname: '/type-test', params: { test: t.key, dogId: dog.dog_id } } as any);
   };
 

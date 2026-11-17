@@ -104,11 +104,15 @@ export async function saveTypeResult(dogId: string, msg: Extract<TypeTestMessage
   return data as string;
 }
 
-/** 앱 웹뷰로 열 주소 — 웹 테스트는 ?app=1일 때만 앱으로 결과를 넘긴다 */
-export function inAppUrl(test: TypeTest): string | null {
+/**
+ * 앱 웹뷰로 열 주소 — 웹 테스트는 ?app=1일 때만 앱으로 결과를 넘긴다.
+ * view(결과 키)를 주면 웹이 그 결과의 유형 상세로 바로 연다 — 마이페이지 '결과 보기'(2026-11-17).
+ */
+export function inAppUrl(test: TypeTest, view?: string): string | null {
   if (!test.url) return null;
   const u = test.url.includes('?') ? `${test.url}&app=1` : `${test.url}?app=1`;
-  return `${u}&utm_source=app&utm_medium=inapp&utm_campaign=${test.key}`;
+  const v = view && /^[a-z0-9_-]{1,32}$/i.test(view) ? `&view=${view}` : '';
+  return `${u}&utm_source=app&utm_medium=inapp&utm_campaign=${test.key}${v}`;
 }
 
 /** 결과 이름 — 목록에 없으면(목록이 옛 버전) 키를 그대로 */
