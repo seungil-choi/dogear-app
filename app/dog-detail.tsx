@@ -19,7 +19,7 @@ import { useInteractedSpots } from '../src/hooks/useInteractedSpots';
 import { Icon } from '../src/components/common/Icon';
 import { AppImage } from '../src/components/common/AppImage';
 import { ListSpotCard } from '../src/components/spot/SpotCard';
-import { categoryLabel } from '../src/utils/labels';
+import { spotTypeLabel } from '../src/utils/labels';
 import { sizeLabel } from '../src/utils/labels';
 import type { Spot } from '../src/types';
 
@@ -219,7 +219,7 @@ export default function DogDetailScreen() {
                 <ListSpotCard
                   key={spotId}
                   name={spot.name}
-                  categoryLabel={categoryLabel[spot.category]}
+                  categoryLabel={spotTypeLabel(spot.category, spot.subcategory)}
                   subcategory={spot.subcategory}
                   coverImageUrl={spot.cover_image_url}
                   distanceText={

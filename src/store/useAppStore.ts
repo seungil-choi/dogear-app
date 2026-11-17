@@ -20,7 +20,7 @@ import {
   computeSpotAggregate, buildHomeSpotCard, computeRegularStatus,
   buildFamiliarDogCards, buildTraceList, computeDogMapPinVariant,
 } from '../utils/rules';
-import { categoryLabel, atmosphereLabel, regularStatusLabel, visitDateText, relativeTime, distanceTextOr } from '../utils/labels';
+import { spotTypeLabel, atmosphereLabel, regularStatusLabel, visitDateText, relativeTime, distanceTextOr } from '../utils/labels';
 import type { SpotDetailViewModel, DogMapSpotViewModel } from '../types';
 import { mergeSpotList } from './spotMerge';
 import { MAX_CHECKIN_PHOTOS } from '../config/checkin';
@@ -914,7 +914,7 @@ const storeImpl: StateCreator<AppState> = (set, get) => ({
         spot_id: spot.spot_id,
         name: spot.name,
         category: spot.category,
-        category_label: categoryLabel[spot.category],
+        category_label: spotTypeLabel(spot.category, spot.subcategory),
         distance_m: Math.round(dist),
         is_hard_block:
           dist <= 10 &&
@@ -1018,7 +1018,7 @@ const storeImpl: StateCreator<AppState> = (set, get) => ({
     return {
       spot_id: spotId,
       name: spot.name,
-      category_label: categoryLabel[spot.category],
+      category_label: spotTypeLabel(spot.category, spot.subcategory),
       subcategory: spot.subcategory,
       distance_text: distanceText,
       latitude: spot.latitude,

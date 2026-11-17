@@ -46,6 +46,25 @@ export const categoryLabel: Record<SpotCategory, string> = {
   other: '기타',
 };
 
+/**
+ * 반려견 동반 음식점(식품안전나라 '반려동물 출입 가능 업소') 세부 유형 라벨.
+ * DB에는 category='pet_cafe' + subcategory(restaurant|cafe|bakery)로 들어간다.
+ * '애견 카페'는 강아지가 주인공인 곳이라, 일반 식당·카페를 그 이름으로 보이면 오해를 산다.
+ */
+export const petFriendlyFoodLabel: Record<string, string> = {
+  restaurant: '반려견 동반 식당',
+  cafe: '반려견 동반 카페',
+  bakery: '반려견 동반 베이커리',
+};
+
+/** 화면에 보이는 장소 유형 이름 — category_label은 반드시 이 함수로 만든다. */
+export function spotTypeLabel(category: SpotCategory, subcategory?: string | null): string {
+  if (category === 'pet_cafe' && subcategory && petFriendlyFoodLabel[subcategory]) {
+    return petFriendlyFoodLabel[subcategory];
+  }
+  return categoryLabel[category];
+}
+
 // ─── 공개 범위 라벨 (SSOT) ─────────────────────────────
 // ⚠️ 이 파일이 visibility 라벨의 단일 진실 공급원(Single Source of Truth)입니다.
 //   - 다른 화면(StatusBadge / visit-history 등)
