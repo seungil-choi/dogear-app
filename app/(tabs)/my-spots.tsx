@@ -13,12 +13,12 @@
  *       시간이 지나면 거짓이 되는 이름은 붙이지 않는다.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePullToRefresh } from '../../src/hooks/usePullToRefresh';
 import { useMyInteractedSpots } from '../../src/hooks/useInteractedSpots';
 import { Colors, Typography, Spacing, Radius } from '../../src/constants/tokens';
@@ -48,6 +48,9 @@ const REGULAR_LABEL: Record<string, string> = {
 export default function MySpotsScreen() {
   const router  = useRouter();
   const [activeTab, setActiveTab] = useState<Tab>('visited');
+  // 알림에서 올 때 저장한 곳 탭에 머물러 있으면 기록이 안 보인다
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  useEffect(() => { if (tab === 'visited' || tab === 'saved') setActiveTab(tab); }, [tab]);
   const [sortKey,   setSortKey]   = useState<SortKey>('recent');
   const { refreshing, onRefresh } = usePullToRefresh();
 

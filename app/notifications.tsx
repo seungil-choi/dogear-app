@@ -4,8 +4,8 @@
  * 원칙: **눌러서 아무 일도 안 일어나는 알림은 없다.**
  *   - 이동할 곳이 있으면 그 화면으로(공지 → 공지 상세, 조치 → 조치 내역, 익숙한 강아지 → 장소, 어드민 푸시 → 지정 경로)
  *   - 이동할 곳이 없으면 그 자리에서 펼쳐 전문을 보여준다(신한 SOL '더보기' 방식)
- *   - 주간 산책 요약은 「이번 주 기록 보기」로 발도장 탭에 잇는다
- *   예전엔 주간 요약에 이동처가 없어 눌러도 읽음만 되고, 본문은 2줄에서 잘렸다.
+ *   - 주간 산책 요약은 알림을 누르면 내 장소의 '발도장 남긴 곳'으로 간다
+ *   예전엔 별도 버튼이 비어 있는 발도장 탭으로 보내 아무것도 나오지 않았다.
  *
  * 레퍼런스(UI Bowl): 당근 — 맨 위 유형 라벨·⋮ 개별 관리·설정 톱니 / 크몽·신한 — 분류 칩 / 신한 — 펼치기.
  * 썸네일은 넣지 않는다 — 익숙한 강아지 알림에 장소 사진이 붙으면 어디에 다녀갔는지가 드러난다(SEC-09).
@@ -70,28 +70,26 @@ interface Item {
   read: boolean;
   /** 누르면 갈 곳. 없으면 펼치기 */
   target?: string;
-  /** 본문 아래 버튼(이동처를 문장으로 보여줄 때) */
-  cta?: { label: string; path: string };
 }
 
 function toItem(n: any): Item {
   const d = n.data ?? {};
   let target: string | undefined;
-  let cta: Item['cta'];
   if (d.notice_id) target = `/notices/${d.notice_id}`;
   else if (d.action_id) target = `/moderation-notices?actionId=${d.action_id}`;
   else if (d.spot_id) target = `/spot/${d.spot_id}`;
   else if (typeof d.path === 'string' && APP_PATH.test(d.path)) target = d.path;
-  if (n.type === 'weekly_summary') cta = { label: '이번 주 기록 보기', path: '/(tabs)/paw' };
+  // 발도장 탭(/(tabs)/paw)은 체크인 모달을 여는 빈 자리라 이동처로 쓸 수 없다
+  if (n.type === 'weekly_summary') target = '/(tabs)/my-spots?tab=visited';
   return {
     id: n.notification_id, type: n.type, title: n.title, body: n.body,
-    createdAt: n.created_at, read: !!n.read_at, target, cta,
+    createdAt: n.created_at, read: !!n.read_at, target,
   };
 }
 
 const MOCK: Item[] = [
   { id: 'm1', type: 'notice', title: '서비스 이용약관 개정 안내', body: '11월 20일부터 개정 약관이 적용됩니다. 주요 변경 내용을 확인해 주세요.', createdAt: new Date().toISOString(), read: false, target: '/notices' },
-  { id: 'm2', type: 'weekly_summary', title: '이번 주 산책 요약', body: '이번 주 3곳에서 5번 발도장을 남겼어요. 이번 주도 수고했어요!', createdAt: new Date(Date.now() - 86400000).toISOString(), read: false, cta: { label: '이번 주 기록 보기', path: '/(tabs)/paw' } },
+  { id: 'm2', type: 'weekly_summary', title: '이번 주 산책 요약', body: '이번 주 3곳에서 5번 발도장을 남겼어요. 이번 주도 수고했어요!', createdAt: new Date(Date.now() - 86400000).toISOString(), read: false, target: '/(tabs)/my-spots?tab=visited' },
   { id: 'm3', type: 'familiar_dog_visited', title: '익숙한 강아지가 다녀갔어요', body: '자주 보이는 강아지가 근처에 다녀갔어요.', createdAt: new Date(Date.now() - 3 * 86400000).toISOString(), read: true, target: '/(tabs)/map' },
 ];
 
@@ -263,22 +261,12 @@ export default function NotificationsScreen() {
                       </View>
                       <View style={s.textCol}>
                         <View style={s.metaRow}>
-                          <Text style={s.typeLabel}>{meta.label}</Text>
-                          <Text style={s.time}>{relativeTime(n.createdAt)}</Text>
+                          <Text style={s.typeLabel} numberOfLines={1}>{meta.label}</Text>
+                          <Text style={s.time}>· {relativeTime(n.createdAt)}</Text>
                         </View>
                         <Text style={s.title} numberOfLines={open ? undefined : 1}>{n.title}</Text>
                         <Text style={s.body} numberOfLines={open ? undefined : 2}>{n.body}</Text>
-                        {n.cta && (
-                          <TouchableOpacity
-                            style={s.cta}
-                            onPress={() => { if (!n.read) markRead([n.id]); router.push(n.cta!.path as any); }}
-                            accessibilityRole="button"
-                          >
-                            <Text style={s.ctaText}>{n.cta.label}</Text>
-                            <Icon name="forward" size={14} color={Colors.brand.primary} />
-                          </TouchableOpacity>
-                        )}
-                        {expandable && !n.cta && n.body.length > 60 && (
+                        {expandable && n.body.length > 60 && (
                           <Text style={s.expand}>{open ? '접기' : '더보기'}</Text>
                         )}
                       </View>
@@ -343,16 +331,12 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border.subtle,
   },
   textCol: { flex: 1, gap: 2 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing[4] },
+  // 시간은 유형 옆에 둔다. 오른쪽 끝에 두면 ⋮ 버튼과 붙어 한 덩어리로 보인다
   typeLabel: { ...Typography.caption, color: Colors.text.tertiary, fontWeight: '600' },
   time: { ...Typography.caption, color: Colors.text.tertiary },
   title: { ...Typography.label.m, fontWeight: '700', color: Colors.text.primary },
   body: { ...Typography.body.s, color: Colors.text.secondary },
-  cta: {
-    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 2,
-    marginTop: Spacing[6], paddingVertical: Spacing[4],
-  },
-  ctaText: { ...Typography.label.m, color: Colors.brand.primary, fontWeight: '700' },
   expand: { ...Typography.caption, color: Colors.brand.primary, marginTop: Spacing[2] },
   moreBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });
