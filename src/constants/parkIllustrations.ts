@@ -32,6 +32,10 @@ const BY_SUBCATEGORY: Record<string, ImageSourcePropType> = {
   '기타공원': PARK_DEFAULT,
   '주제공원': PARK_DEFAULT,
   '도시공원': PARK_DEFAULT,
+  // 반려견 동반 음식점(category=pet_cafe) — 공원 일러스트로 떨어지면 산책지로 오인된다
+  restaurant: require('../../assets/illustrations/pet-cafe.png'),
+  cafe: require('../../assets/illustrations/pet-cafe.png'),
+  bakery: require('../../assets/illustrations/pet-cafe.png'),
 };
 
 /**
@@ -65,6 +69,9 @@ const BY_CATEGORY: Record<string, ImageSourcePropType> = {
   '애견 호텔·유치원': require('../../assets/illustrations/pet-boarding.png'),
   pet_cafe:         require('../../assets/illustrations/pet-cafe.png'),
   '애견 카페':       require('../../assets/illustrations/pet-cafe.png'),
+  '반려견 동반 식당':     require('../../assets/illustrations/pet-cafe.png'),
+  '반려견 동반 카페':     require('../../assets/illustrations/pet-cafe.png'),
+  '반려견 동반 베이커리': require('../../assets/illustrations/pet-cafe.png'),
   // 기타 — 사용자가 "맞는 유형이 없다"고 고른 것. 공원 일러스트로 떨어뜨리면
   // 산책지로 오인되므로 중립 기호(⋯)를 쓴다.
   other:            require('../../assets/illustrations/spot-other.png'),

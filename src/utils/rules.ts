@@ -3,7 +3,7 @@ import type {
   AtmosphereState, FeelingTag, RegularStatus, HomeSpotCardViewModel,
   Spot, Dog, DogSize, SpotDetailApiViewModel, SpotDetailViewModel,
 } from '../types';
-import { feelingTagLabel, atmosphereLabel, categoryLabel, relativeTime, sizeLabel, temperamentLabels, ageGroupLabel, regularStatusLabel, visitDateText, distanceTextOr } from './labels';
+import { feelingTagLabel, atmosphereLabel, relativeTime, sizeLabel, temperamentLabels, ageGroupLabel, regularStatusLabel, visitDateText, distanceTextOr, spotTypeLabel } from './labels';
 import type { FamiliarDogCardViewModel, TraceListItemViewModel, SpotAggregate } from '../types';
 import { FAMILIAR_LAYER_POLICY } from '../config/familiar-layer';
 import { haversineDistance } from './geo';
@@ -125,7 +125,7 @@ export function buildHomeSpotCard(
     spot_id: spot.spot_id,
     name: spot.name,
     category: spot.category,
-    category_label: categoryLabel[spot.category],
+    category_label: spotTypeLabel(spot.category, spot.subcategory),
     subcategory: spot.subcategory,
     distance_text: distanceTextOr(distanceMeters, '근처'),
     atmosphere_badges: badges.slice(0, 3),
@@ -313,7 +313,7 @@ export function buildSpotDetailFromApi(
   return {
     spot_id: spot.spot_id,
     name: spot.name,
-    category_label: categoryLabel[spot.category],
+    category_label: spotTypeLabel(spot.category, spot.subcategory ?? ctx.storeSpot?.subcategory),
     subcategory: spot.subcategory ?? ctx.storeSpot?.subcategory,
     distance_text,
     latitude: spot.latitude,

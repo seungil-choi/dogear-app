@@ -22,7 +22,7 @@ import { useAppStore, type SpotServerAggregate } from '../../src/store/useAppSto
 import { ListSpotCard } from '../../src/components/spot/SpotCard';
 import { Icon } from '../../src/components/common/Icon';
 import KakaoMap, { type KakaoMapRef, type KakaoMarker } from '../../src/components/map/KakaoMap';
-import { distanceText, categoryLabel as catLabel } from '../../src/utils/labels';
+import { distanceText, spotTypeLabel } from '../../src/utils/labels';
 import { FACILITY_CATEGORIES } from '../../src/constants/spotCategories';
 import type { SpotCategory, Spot } from '../../src/types';
 import { confirm } from '../../src/utils/dialog';
@@ -530,7 +530,7 @@ export default function ExploreScreen() {
       spot_id: sp.spot_id,
       name: sp.name,
       category: sp.category,
-      category_label: catLabel[sp.category],
+      category_label: spotTypeLabel(sp.category, sp.subcategory),
       // subcategory 누락 시 카드가 기본 공원 일러스트로 떨어져 상세 화면과 썸네일이 달라진다
       subcategory: sp.subcategory,
       distance_text: distanceText(distanceFromMe(sp.latitude, sp.longitude)),
