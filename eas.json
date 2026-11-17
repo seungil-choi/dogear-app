@@ -89,6 +89,10 @@
         "serviceAccountKeyPath": "./google-service-account.json",
         "track": "internal",
         "releaseStatus": "draft"
+      },
+      "ios": {
+        "ascAppId": "6815556268",
+        "appleTeamId": "ATV9FZGF74"
       }
     }
   }
