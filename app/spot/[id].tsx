@@ -17,6 +17,7 @@ import { AppImage } from '../../src/components/common/AppImage';
 import { factsLine } from '../../src/utils/dogProfile';
 import { PHOTO_PREVIEW, PHOTO_COLUMNS, PHOTO_GAP } from '../../src/config/photoPreview';
 import { PhotoViewer } from '../../src/components/common/PhotoViewer';
+import { usePhotoViewerState } from '../../src/hooks/usePhotoViewerState';
 import { SpotKeyVisual } from '../../src/components/spot/SpotKeyVisual';
 import {
   View, Text, ScrollView, TouchableOpacity, FlatList,
@@ -55,8 +56,6 @@ const PHOTO_CELL = (SCREEN_W - 16 * 2 - PHOTO_GAP * (PHOTO_COLUMNS - 1)) / PHOTO
 export default function SpotDetailScreen() {
   // 레일에 처음 보일 강아지 수. 넘치면 '더보기'로 그리드로 펼친다.
   const [expandDogs, setExpandDogs] = useState(false);
-  // 사진 전체화면 뷰어 — 그리드에서 탭한 사진의 인덱스
-  const [photoViewer, setPhotoViewer] = useState<number | null>(null);
   const params = useLocalSearchParams<{ id: string | string[] }>();
   // id는 string[] 로 올 수도 있음 (catch-all route) — 항상 첫 번째 값 사용
   const id     = Array.isArray(params.id) ? params.id[0] : (params.id ?? '');
@@ -87,6 +86,9 @@ export default function SpotDetailScreen() {
     }
     return localVm;
   }, [serverDetail.data, localVm, currentLocation, spots, id]);
+  // 사진 전체화면 뷰어 — 그리드에서 탭한 사진의 인덱스.
+  //   열기/닫기 가드: iOS에서 닫자마자 다시 열리던 문제(2026-11-17)
+  const photoViewer = usePhotoViewerState(vm?.photos?.items?.length ?? 0);
 
   /** 위치 카드의 지도 칸 크기가 잡혔는가 — 잡힌 뒤에 지도를 만든다 (크기 0 생성 방지) */
   const [mapCanvasReady, setMapCanvasReady] = useState(false);
@@ -952,7 +954,7 @@ export default function SpotDetailScreen() {
                         key={photo.photo_id}
                         style={s.photoCell}
                         activeOpacity={0.9}
-                        onPress={() => setPhotoViewer(photos.indexOf(photo))}
+                        onPress={() => photoViewer.open(photos.indexOf(photo))}
                         onLongPress={() => handleGalleryLongPress(photo)}
                         accessibilityRole="image"
                         accessibilityLabel={photo.is_mine
@@ -976,9 +978,9 @@ export default function SpotDetailScreen() {
           사진은 사전 검수 없이 올라오므로 신고/삭제를 헤더 ⋯에 둔다(Apple UGC 1.2). */}
       <PhotoViewer
         photos={vm.photos?.items ?? []}
-        index={photoViewer}
-        onIndexChange={setPhotoViewer}
-        onClose={() => setPhotoViewer(null)}
+        index={photoViewer.index}
+        onIndexChange={photoViewer.changeIndex}
+        onClose={photoViewer.close}
         onMenu={handleGalleryLongPress}
       />
 

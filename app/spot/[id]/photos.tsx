@@ -20,6 +20,7 @@ import { Icon } from '../../../src/components/common/Icon';
 import { AppImage } from '../../../src/components/common/AppImage';
 import { EmptyState } from '../../../src/components/common/EmptyState';
 import { PhotoViewer } from '../../../src/components/common/PhotoViewer';
+import { usePhotoViewerState } from '../../../src/hooks/usePhotoViewerState';
 import { supabase } from '../../../src/lib/supabase';
 import { useAppStore } from '../../../src/store/useAppStore';
 import { actionSheet, confirm } from '../../../src/utils/dialog';
@@ -47,7 +48,8 @@ export default function SpotPhotosScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [done, setDone] = useState(false);
-  const [viewer, setViewer] = useState<number | null>(null);
+  // 열기/닫기 가드 — iOS에서 닫자마자 다시 열리던 문제(2026-11-17)
+  const viewer = usePhotoViewerState(photos.length);
 
   const load = useCallback(async (offset: number) => {
     // 서버가 이미 공개범위·차단·검수 상태를 걸러 내려준다.
@@ -138,7 +140,7 @@ export default function SpotPhotosScreen() {
             <TouchableOpacity
               style={{ width: cell, height: cell, borderRadius: Radius.m, overflow: 'hidden', backgroundColor: Colors.bg.secondary }}
               activeOpacity={0.9}
-              onPress={() => setViewer(index)}
+              onPress={() => viewer.open(index)}
               onLongPress={() => onLongPress(item)}
               accessibilityRole="image"
               accessibilityLabel={item.is_mine ? '내 강아지 사진. 길게 누르면 삭제' : '사진. 길게 누르면 신고'}
@@ -153,9 +155,9 @@ export default function SpotPhotosScreen() {
           예전엔 화면마다 따로 만들어서 닫기·신고 위치가 제각각이었다. */}
       <PhotoViewer
         photos={photos}
-        index={viewer}
-        onIndexChange={setViewer}
-        onClose={() => setViewer(null)}
+        index={viewer.index}
+        onIndexChange={viewer.changeIndex}
+        onClose={viewer.close}
         onMenu={onLongPress}
       />
 

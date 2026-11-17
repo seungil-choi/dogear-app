@@ -58,13 +58,17 @@ export function PhotoViewer<T extends PhotoViewerItem>({
   renderFooter?: (photo: T) => React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const open = index !== null;
+  // 범위를 벗어난 번호(-1 등)는 닫힌 것으로 본다 — 빈 화면에 갇히지 않게
+  const open = index !== null && index >= 0 && index < photos.length;
   const current = open ? photos[index as number] : undefined;
 
   const onScrollEnd = useCallback(
-    (e: { nativeEvent: { contentOffset: { x: number } } }) =>
-      onIndexChange(Math.round(e.nativeEvent.contentOffset.x / W)),
-    [onIndexChange],
+    (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+      if (!open) return; // 닫힌 뒤 들어온 이벤트로 다시 열지 않는다
+      const i = Math.round(e.nativeEvent.contentOffset.x / W);
+      if (i >= 0 && i < photos.length) onIndexChange(i);
+    },
+    [open, photos.length, onIndexChange],
   );
 
   const heading = current ? title?.(current) ?? null : null;
@@ -81,6 +85,11 @@ export function PhotoViewer<T extends PhotoViewerItem>({
       onRequestClose={onClose}
     >
       <View style={s.backdrop}>
+        {/* 열려 있을 때만 목록을 그린다.
+            닫히는(fade) 동안 남아 있는 목록이 스크롤 종료 이벤트를 내면 onIndexChange가
+            번호를 다시 넣어 뷰어가 되살아났다(iOS 실기기, 2026-11-17). 열 때마다 새로 만들어
+            initialScrollIndex도 매번 제대로 먹는다. */}
+        {open && (
         <FlatList
           data={photos}
           horizontal
@@ -101,6 +110,7 @@ export function PhotoViewer<T extends PhotoViewerItem>({
             </Pressable>
           )}
         />
+        )}
 
         {/* ── 헤더 — 조작은 여기에 모은다 ── */}
         <View style={[s.header, { paddingTop: insets.top + Spacing[8] }]}>

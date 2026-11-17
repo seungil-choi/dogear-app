@@ -31,6 +31,7 @@ import { Icon } from '../src/components/common/Icon';
 import { AppImage } from '../src/components/common/AppImage';
 import { EmptyState } from '../src/components/common/EmptyState';
 import { PhotoViewer, photoViewerFooterStyles as pvf } from '../src/components/common/PhotoViewer';
+import { usePhotoViewerState } from '../src/hooks/usePhotoViewerState';
 import { supabase } from '../src/lib/supabase';
 import { useAppStore } from '../src/store/useAppStore';
 import { actionSheet, confirm } from '../src/utils/dialog';
@@ -74,7 +75,8 @@ export default function MyGalleryScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [done, setDone] = useState(false);
-  const [viewer, setViewer] = useState<number | null>(null);
+  // 열기/닫기 가드 — iOS에서 닫자마자 다시 열리던 문제(2026-11-17)
+  const viewer = usePhotoViewerState(photos.length);
   const [editing, setEditing] = useState<GalleryPhoto | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [savingNote, setSavingNote] = useState(false);
@@ -148,9 +150,9 @@ export default function MyGalleryScreen() {
     });
     if (error) { toast.error('사진을 삭제하지 못했어요. 잠시 후 다시 시도해주세요'); return; }
     setPhotos(prev => prev.filter(x => x.photo_id !== p.photo_id));
-    setViewer(null);
+    viewer.close();
     toast.success(PHOTO.deleted);
-  }, []);
+  }, [viewer.close]);
 
 
   // ── 메모 ─────────────────────────────────────────────────
@@ -183,7 +185,7 @@ export default function MyGalleryScreen() {
 
   const w = Dimensions.get('window').width;
   const cell = (w - Spacing[16] * 2 - Spacing[4] * (COLS - 1)) / COLS;
-  const current = viewer != null ? photos[viewer] : null;
+  const current = viewer.index != null ? photos[viewer.index] : null;
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
@@ -219,7 +221,7 @@ export default function MyGalleryScreen() {
             <TouchableOpacity
               style={{ width: cell, height: cell, borderRadius: Radius.m, overflow: 'hidden', backgroundColor: Colors.bg.secondary }}
               activeOpacity={0.9}
-              onPress={() => setViewer(index)}
+              onPress={() => viewer.open(index)}
               onLongPress={() => openActions(item)}
               accessibilityRole="image"
               accessibilityLabel={`${item.spot_name ?? '장소'} 사진. 길게 누르면 관리`}
@@ -241,15 +243,15 @@ export default function MyGalleryScreen() {
           제목(장소명)을 누르면 그 장소로 간다 — 별도 '장소 보기' 버튼이 필요 없다. */}
       <PhotoViewer
         photos={photos}
-        index={viewer}
-        onIndexChange={setViewer}
-        onClose={() => setViewer(null)}
+        index={viewer.index}
+        onIndexChange={viewer.changeIndex}
+        onClose={viewer.close}
         title={p => p.spot_name ?? '삭제된 장소'}
         subtitle={p => formatDate(p.created_at)}
         // 장소가 사라졌으면 갈 곳이 없다
         onTitlePress={p => {
           if (!p.spot_name) return;
-          setViewer(null);
+          viewer.close();
           router.push(`/spot/${p.spot_id}`);
         }}
         onMenu={openActions}
