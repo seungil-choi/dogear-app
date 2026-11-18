@@ -252,12 +252,10 @@ export default function LoginScreen() {
       //     구글/애플과 동일한 signInWithIdToken 경로로 통일 (엣지펑션 브리지 제거).
       const { login } = await import('@react-native-kakao/user');
       // 직접 로그아웃한 다음 첫 로그인만 계정 선택 — 평소엔 카카오톡 간편 로그인(src/lib/socialSession.ts)
-      // ⚠️ 안드로이드는 계정 선택(카카오 웹 로그인)을 쓰지 않는다(2026-11-18 실기기).
-      //    스토어 빌드 vc17 이하 매니페스트에 웹 로그인 복귀 주소(kakao{앱키}://oauth)를 받는
-      //    AuthCodeHandlerActivity가 없어서, '계속하기'를 눌러도 Chrome이 "탐색할 수 없음"으로 멈춘다.
-      //    app.json 카카오 플러그인에 android.authCodeHandlerActivity: true를 켠 빌드가 나가면 이 가드를 지운다.
-      const canUseKakaoAccountLogin = Platform.OS === 'ios';
-      const selectAccount = canUseKakaoAccountLogin && await shouldSelectKakaoAccount();
+      // ⚠️ 카카오 웹 로그인(계정 선택)은 앱으로 돌아올 주소 kakao{앱키}://oauth를 받는
+      //    AuthCodeHandlerActivity가 매니페스트에 있어야 한다 — app.json 카카오 플러그인
+      //    android.authCodeHandlerActivity: true (vc18~). vc17은 이게 없어 '계속하기'에서 멈췄다(11/18 실기기).
+      const selectAccount = await shouldSelectKakaoAccount();
       const result = await login(selectAccount ? { useKakaoAccountLogin: true, prompts: ['SelectAccount'] } : undefined);
       const idToken = (result as any).idToken;
       if (!idToken) { reportAuthFailure('kakao', 'no-idtoken'); notify(AUTH.socialFailed('카카오')); return; }
