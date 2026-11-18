@@ -22,21 +22,23 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
 
 // ─── 발도장 근접성 정책 (클라이언트 src/config/checkin.ts와 미러) ───
+// 2026-11-18 상향 — 실기기에서 너무 빡빡했다(아이폰 실내 정확도 ~65m가 전부 차단, 건물 안 93m 차이).
+//   이전: 공원 60 · 산책로/해변 100 · 강변 150 · 시설/쉼터/기타 20, 차단 50, 마진 정확도×0.5(최대 20)
 const CATEGORY_RADIUS_M: Record<string, number> = {
-  park:       60,
-  trail:     100,
-  riverside: 150,
-  beach:     100,
-  rest_spot:  20,
+  park:      100,
+  trail:     150,
+  riverside: 200,
+  beach:     150,
+  rest_spot:  50,
   // 시설은 점포 단위지만 10m는 과했다 — 도심 GPS 오차가 20~40m라
   // "병원 앞에 서 있는데 안 찍힘"이 잦았다. 목적은 '그 건물에 있었다'를
   // 확인하는 것이지 '그 문 앞에 섰다'를 증명하는 게 아니다. (2026-09-02)
-  pet_cafe:     20,
-  vet:          20,
-  pet_grooming: 20,
-  pet_boarding: 20,
+  pet_cafe:     50,
+  vet:          50,
+  pet_grooming: 50,
+  pet_boarding: 50,
 };
-const DEFAULT_RADIUS_M = 20;
+const DEFAULT_RADIUS_M = 50;
 
 /**
  * 발도장 1회당 사진 상한.
@@ -44,12 +46,12 @@ const DEFAULT_RADIUS_M = 20;
  *    Deno 환경이라 TS import 불가 → 값 직접 복제. 변경 시 양쪽 모두 수정.
  */
 const MAX_CHECKIN_PHOTOS = 3;
-// 정확도가 이보다 나쁘면 위치를 믿지 않는다. 100m는 너무 관대했다 —
-// 그만큼 마진(정확도×0.5)도 함께 커져 실질 허용 반경이 +50m까지 늘어났다.
-const MIN_ACCURACY_M = 50;
-const ACCURACY_MARGIN_RATIO = 0.5;
+// 정확도가 이보다 나쁘면 위치를 믿지 않는다. 아이폰 실내(와이파이 측위 ~65m)는 통과시킨다.
+//   마진은 정확도만큼(최대 50m) — 실질 허용 = 반경 + min(정확도, 50).
+const MIN_ACCURACY_M = 100;
+const ACCURACY_MARGIN_RATIO = 1;
 /** 마진 상한 — 정확도가 나빠도 이 이상은 봐주지 않는다 */
-const MAX_ACCURACY_MARGIN_M = 20;
+const MAX_ACCURACY_MARGIN_M = 50;
 /** 좌표가 이보다 오래됐으면 거부한다(ms). 스토어에 남은 옛 좌표로 찍히는 것을 막는다 */
 const MAX_LOCATION_AGE_MS = 2 * 60 * 1000;
 

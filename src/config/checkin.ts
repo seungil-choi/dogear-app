@@ -14,32 +14,38 @@
  */
 import type { SpotCategory } from '@/types';
 
-/** 카테고리별 허용 반경 (m). 미지정 카테고리는 DEFAULT_RADIUS_M 사용. */
+/**
+ * 카테고리별 허용 반경 (m). 미지정 카테고리는 DEFAULT_RADIUS_M 사용.
+ *
+ * 2026-11-18 상향(승일님 결정): 실기기 테스트에서 너무 빡빡했다.
+ *   - 아이폰은 실내에서 와이파이 측위라 정확도가 ~65m로 나와, 예전 '50m 넘으면 차단'에 전부 걸렸다.
+ *   - 장소 핀 자체가 건물 중심·입구와 10~30m 어긋나는 일이 흔하다.
+ *   - 회사 건물 안 '테스트 장소'(기타)에서 아이폰 위치가 핀과 93m 떨어져 찍혀 막혔다.
+ *   이전 값: 공원 60 · 산책로/해변 100 · 강변 150 · 시설/쉼터/기타 20, 차단 50, 마진 정확도×0.5(최대 20).
+ */
 const CATEGORY_RADIUS_M: Partial<Record<SpotCategory, number>> = {
-  park:       60,  // 공원: 입구·잔디 근처까지
-  trail:     100,  // 산책로: 선형이라 여유가 필요
-  riverside: 150,  // 강변/하천: 한강공원 등 매우 김
-  beach:     100,  // 해변
-  rest_spot:  20,  // 쉼터
-  // 시설은 점포 단위지만 10m는 과했다 — 도심 GPS 오차가 20~40m라
-  // "병원 앞에 서 있는데 안 찍힘"이 잦았다. (2026-09-02 2배 상향)
-  pet_cafe:     20,
-  vet:          20,
-  pet_grooming: 20,
-  pet_boarding: 20,
-  // 기타는 무엇인지 모른다. 넓게 잡으면 엉뚱한 곳에서 찍히므로 기본값을 쓴다.
-  other:        20,
+  park:      100,  // 공원: 핀이 공원 한가운데라 입구·가장자리까지
+  trail:     150,  // 산책로: 선형이라 여유가 필요
+  riverside: 200,  // 강변/하천: 한강공원 등 매우 김
+  beach:     150,  // 해변
+  rest_spot:  50,  // 쉼터
+  // 시설(동반 음식점 포함)은 '그 건물에 있었다'를 확인하는 것이지 문 앞을 증명하는 게 아니다
+  pet_cafe:     50,
+  vet:          50,
+  pet_grooming: 50,
+  pet_boarding: 50,
+  other:        50,
 };
 
 export const PAWMARK_PROXIMITY = {
   /** 카테고리 미지정 시 기본 반경 */
-  DEFAULT_RADIUS_M: 20,
-  /** GPS accuracy가 이보다 크면 신뢰 불가로 보고 차단 */
-  MIN_ACCURACY_M: 50,
+  DEFAULT_RADIUS_M: 50,
+  /** GPS accuracy가 이보다 크면 신뢰 불가로 보고 차단 (아이폰 실내 ~65m는 통과) */
+  MIN_ACCURACY_M: 100,
   /** 거리 허용 = 반경 + min(accuracy * RATIO, MAX_MARGIN) */
-  ACCURACY_MARGIN_RATIO: 0.5,
+  ACCURACY_MARGIN_RATIO: 1,
   /** 마진 상한 — 정확도가 나빠도 이 이상은 봐주지 않는다 */
-  MAX_ACCURACY_MARGIN_M: 20,
+  MAX_ACCURACY_MARGIN_M: 50,
 } as const;
 
 /**
