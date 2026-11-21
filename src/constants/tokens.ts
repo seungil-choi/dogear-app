@@ -243,6 +243,19 @@ export const Typography = {
   caption: { fontSize: 12, lineHeight: 18, fontWeight: '400' as const, color: '#6E6E6E' },
 };
 
+/**
+ * 한 줄 입력칸(TextInput)용 글꼴 — Typography에서 lineHeight만 뺀다.
+ *
+ * iOS의 한 줄 TextInput은 lineHeight가 글자 크기보다 크면 글자를 **아래로 밀어**
+ * 입력칸 안에서 아래쪽이 잘린다(body.m = 14px/22px, iPhone 13 mini·iOS 27, 2026-11-21).
+ * 이 때문에 가입 이메일 오타가 화면에서 안 보여 엉뚱한 주소로 가입되는 일까지 있었다.
+ * 여러 줄(multiline) 입력은 행간이 필요하므로 Typography를 그대로 쓴다.
+ */
+export function inputText<T extends { lineHeight?: number }>(t: T): Omit<T, 'lineHeight'> {
+  const { lineHeight: _omit, ...rest } = t;
+  return rest;
+}
+
 // ─────────────────────────────────────────
 // LAYOUT
 // ─────────────────────────────────────────

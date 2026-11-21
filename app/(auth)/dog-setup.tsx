@@ -12,7 +12,7 @@ import { stripExif } from '../../src/lib/stripExif';
 import { AppImage } from '../../src/components/common/AppImage';
 import { uploadImage } from '../../src/lib/uploadImage';
 import { isObjectionable, MODERATION_BLOCK_MESSAGE } from '../../src/utils/moderation';
-import { Colors, Typography, Spacing, Radius } from '../../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, inputText } from '../../src/constants/tokens';
 import { useAppStore } from '../../src/store/useAppStore';
 import { reportError } from '../../src/utils/errorReporter';
 import { supabase } from '../../src/lib/supabase';
@@ -549,11 +549,11 @@ const s = StyleSheet.create({
 
   textInput: {
     height: 48,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border.subtle,
     borderRadius: Radius.l,
     paddingHorizontal: Spacing[14],
-    ...Typography.body.m,
+    ...inputText(Typography.body.m),
     color: Colors.text.primary,
     backgroundColor: Colors.surface.default,
   },
@@ -628,5 +628,5 @@ const s = StyleSheet.create({
     color: Colors.status.error.text,
     marginTop: Spacing[6],
   },
-  textInputMulti: { minHeight: 64, textAlignVertical: 'top', paddingTop: Spacing[12] },
+  textInputMulti: { minHeight: 64, textAlignVertical: 'top', paddingTop: Spacing[12], lineHeight: Typography.body.m.lineHeight },
 });

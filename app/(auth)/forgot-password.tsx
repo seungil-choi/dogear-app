@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Colors, Typography, Spacing, Radius, Layout } from '../../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, Layout, inputText } from '../../src/constants/tokens';
 import { Icon } from '../../src/components/common/Icon';
 import * as Linking from 'expo-linking';
 import { reportError } from '../../src/utils/errorReporter';
@@ -181,11 +181,11 @@ const s = StyleSheet.create({
     height: 52,
     paddingHorizontal: Spacing[16],
     borderRadius: Radius.l,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border.subtle,
     backgroundColor: Colors.surface.default,
   },
-  input: { flex: 1, ...Typography.body.m, color: Colors.text.primary, paddingVertical: 0 },
+  input: { flex: 1, ...inputText(Typography.body.m), color: Colors.text.primary, paddingVertical: 0 },
 
   // 발송 완료
   successWrap: { alignItems: 'center', paddingTop: Spacing[40], gap: Spacing[12] },

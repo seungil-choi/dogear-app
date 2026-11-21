@@ -12,7 +12,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
 } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { Colors, Typography, Spacing, Radius } from '../../constants/tokens';
+import { Colors, Typography, Spacing, Radius, inputText } from '../../constants/tokens';
 import { Icon } from './Icon';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
@@ -51,7 +51,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         </Text>
       ) : null}
 
-      <View style={[s.field, { borderColor, borderWidth: focused || error ? 1.5 : 1 }]}>
+      <View style={[s.field, { borderColor, borderWidth: focused || error ? 2 : 1 }]}>
         <TextInput
           ref={ref}
           value={value}
@@ -102,7 +102,7 @@ const s = StyleSheet.create({
   },
   input: {
     flex: 1,
-    ...Typography.body.m,
+    ...inputText(Typography.body.m),
     color: Colors.text.primary,
     paddingVertical: Spacing[12],
   },

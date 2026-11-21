@@ -17,7 +17,7 @@ import {
 // react-native의 SafeAreaView는 Android에서 무동작 → safe-area-context 사용 (하단 겹침 방지)
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Colors, Typography, Spacing, Radius, Layout } from '../../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, Layout, inputText } from '../../src/constants/tokens';
 import { Icon } from '../../src/components/common/Icon';
 import { useAppStore } from '../../src/store/useAppStore';
 import { supabase } from '../../src/lib/supabase';
@@ -263,11 +263,11 @@ const s = StyleSheet.create({
     height: 52,
     paddingHorizontal: Spacing[16],
     borderRadius: Radius.l,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border.subtle,
     backgroundColor: Colors.surface.default,
   },
-  input: { flex: 1, ...Typography.body.m, color: Colors.text.primary, paddingVertical: 0 },
+  input: { flex: 1, ...inputText(Typography.body.m), color: Colors.text.primary, paddingVertical: 0 },
   errorText: { ...Typography.caption, color: Colors.status.error.text, marginTop: 4, marginLeft: Spacing[4] },
 
   note: { ...Typography.caption, color: Colors.text.tertiary, lineHeight: 18, marginTop: Spacing[12] },

@@ -29,7 +29,7 @@ import { formatKoreanAddress, extractNeighborhood } from '../src/utils/address';
 import { haversineDistance } from '../src/utils/geo';
 import { AppImage } from '../src/components/common/AppImage';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Colors, Typography, Spacing, Radius, Shadow } from '../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, Shadow, inputText } from '../src/constants/tokens';
 import { useAppStore } from '../src/store/useAppStore';
 import { supabase } from '../src/lib/supabase';
 import { uploadImage } from '../src/lib/uploadImage';
@@ -1090,12 +1090,12 @@ const s = StyleSheet.create({
     paddingVertical: Spacing[14],
     backgroundColor: Colors.surface.default,
     borderRadius: Radius.m,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.border.default,
-    ...Typography.body.m,
+    ...inputText(Typography.body.m),
     color: Colors.text.primary,
   },
-  textInputMulti: { minHeight: 72, textAlignVertical: 'top' },
+  textInputMulti: { minHeight: 72, textAlignVertical: 'top', lineHeight: Typography.body.m.lineHeight },
   charCount: { ...Typography.caption, color: Colors.text.tertiary, alignSelf: 'flex-end' },
   fieldError: { ...Typography.label.s, color: Colors.status.error.text, marginTop: Spacing[6], letterSpacing: 0 },
 
@@ -1205,7 +1205,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.m,
     borderWidth: 1,
     borderColor: Colors.border.brand,
-    ...Typography.body.m,
+    ...inputText(Typography.body.m),
     color: Colors.text.primary,
   },
   addressEditDone: { paddingHorizontal: Spacing[8], minHeight: 44, justifyContent: 'center' },

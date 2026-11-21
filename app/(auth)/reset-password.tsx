@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Icon } from '../../src/components/common/Icon';
 import { EmptyState } from '../../src/components/common/EmptyState';
-import { Colors, Typography, Spacing, Radius, Layout } from '../../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, Layout, inputText } from '../../src/constants/tokens';
 import { supabase } from '../../src/lib/supabase';
 import { toast } from '../../src/utils/toast';
 import { reportError } from '../../src/utils/errorReporter';
@@ -165,7 +165,7 @@ const s = StyleSheet.create({
   label: { ...Typography.label.m, color: Colors.text.secondary, marginBottom: Spacing[6] },
   input: {
     height: 48, borderRadius: Radius.m, borderWidth: 1, borderColor: Colors.border.default,
-    paddingHorizontal: Spacing[14], ...Typography.body.m, color: Colors.text.primary, backgroundColor: Colors.surface.default,
+    paddingHorizontal: Spacing[14], ...inputText(Typography.body.m), color: Colors.text.primary, backgroundColor: Colors.surface.default,
   },
   error: { ...Typography.caption, color: Colors.status.error.text, marginTop: Spacing[6] },
   footer: { paddingHorizontal: Layout.screenPadding, paddingBottom: Spacing[16] },

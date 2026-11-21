@@ -283,7 +283,7 @@ const s = StyleSheet.create({
   field: { marginBottom: Spacing[20] },
   textInput: {
     height: 48,
-    borderWidth: 1.5, borderColor: Colors.border.subtle,
+    borderWidth: 1, borderColor: Colors.border.subtle,
     borderRadius: Radius.l,
     paddingHorizontal: Spacing[14],
     ...Typography.body.m,

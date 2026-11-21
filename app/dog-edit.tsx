@@ -17,7 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ensurePhotoLibraryAccess } from '../src/utils/photoLibraryAccess';
 import { stripExif } from '../src/lib/stripExif';
 
-import { Colors, Spacing, Radius, Typography, Layout } from '../src/constants/tokens';
+import { Colors, Spacing, Radius, Typography, Layout, inputText } from '../src/constants/tokens';
 import { Icon } from '../src/components/common/Icon';
 import { useAppStore } from '../src/store/useAppStore';
 import { supabase } from '../src/lib/supabase';
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   input: {
-    ...Typography.body.l,
+    ...inputText(Typography.body.l),
     color: Colors.text.primary,
     paddingVertical: Spacing[6],
     paddingHorizontal: 0,

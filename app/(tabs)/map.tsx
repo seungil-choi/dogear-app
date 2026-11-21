@@ -17,7 +17,7 @@ import * as Location from 'expo-location';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useNavigation } from 'expo-router';
 import { isTabSwitchAway } from '../../src/utils/tabFocus';
-import { Colors, Typography, Spacing, Shadow, Radius } from '../../src/constants/tokens';
+import { Colors, Typography, Spacing, Shadow, Radius, inputText } from '../../src/constants/tokens';
 import { useAppStore, type SpotServerAggregate } from '../../src/store/useAppStore';
 import { ListSpotCard } from '../../src/components/spot/SpotCard';
 import { Icon } from '../../src/components/common/Icon';
@@ -1419,7 +1419,7 @@ const s = StyleSheet.create({
     gap: Spacing[8],
     borderWidth: 1.5, borderColor: Colors.brand.primary,
   },
-  searchInput: { flex: 1, ...Typography.body.m, color: Colors.text.primary, padding: 0 },
+  searchInput: { flex: 1, ...inputText(Typography.body.m), color: Colors.text.primary, padding: 0 },
 
   filterList:       { paddingHorizontal: Spacing[16], gap: Spacing[8], paddingBottom: 2 },
   filterChip: {

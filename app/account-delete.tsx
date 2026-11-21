@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Colors, Typography, Spacing, Radius, Layout } from '../src/constants/tokens';
+import { Colors, Typography, Spacing, Radius, Layout, inputText } from '../src/constants/tokens';
 import { Icon } from '../src/components/common/Icon';
 import { useAppStore } from '../src/store/useAppStore';
 import { supabase } from '../src/lib/supabase';
@@ -256,9 +256,9 @@ const s = StyleSheet.create({
   confirmWord:  { color: Colors.status.error.text, fontWeight: '700' },
   confirmInput: {
     height: 48, paddingHorizontal: Spacing[14],
-    borderRadius: Radius.card, borderWidth: 1.5, borderColor: Colors.status.error.text,
+    borderRadius: Radius.card, borderWidth: 2, borderColor: Colors.status.error.text,
     backgroundColor: Colors.surface.default,
-    ...Typography.body.l, color: Colors.text.primary,
+    ...inputText(Typography.body.l), color: Colors.text.primary,
   },
 
   actionRow: { flexDirection: 'row', gap: Spacing[10] },
