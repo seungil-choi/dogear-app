@@ -8,7 +8,7 @@
  *   import { notify, confirm, prompt } from '../utils/dialog';
  *   await confirm('정말 삭제할까요?', { destructive: true })
  */
-import { Alert, Platform } from 'react-native';
+import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import { create } from 'zustand';
 
 type ConfirmOpts = {
@@ -48,6 +48,20 @@ export function confirm(message: string, opts: ConfirmOpts = {}): Promise<boolea
       { text: confirmText, style: destructive ? 'destructive' : 'default', onPress: () => resolve(true) },
     ]);
   });
+}
+
+/**
+ * 떠 있는 <Modal>(사진 뷰어·강아지 시트 등)을 닫은 **뒤에** fn을 실행한다.
+ *
+ * iOS는 화면 하나가 닫히는 애니메이션 중에 다른 화면을 새로 띄우지 못한다.
+ * 신고 화면(/report)은 presentation: 'modal'이라, Modal을 닫자마자 router.push 하면
+ * 신고 화면이 뜨지 않거나 닫히는 Modal과 함께 사라질 수 있다(2026-11-21 실기기 멈춤 후속).
+ * 안드로이드는 이 제약이 없어 바로 실행한다.
+ */
+export const MODAL_DISMISS_MS = 400;
+export function afterModalClose(fn: () => void): void {
+  if (Platform.OS === 'ios') setTimeout(fn, MODAL_DISMISS_MS);
+  else fn();
 }
 
 /** 액션 시트 — 여러 옵션 중 선택 → Promise<index | -1 (cancel)> */
@@ -107,6 +121,28 @@ export function actionSheet(title: string, actions: ActionItem[], cancelText = '
     const n = parseInt(ans, 10);
     if (Number.isNaN(n) || n < 1 || n > actions.length) return Promise.resolve(-1);
     return Promise.resolve(n - 1);
+  }
+  // iOS: OS 기본 액션 시트를 쓴다.
+  //   자체 레이어(ActionSheetHost)는 앱 루트의 <Modal>이라, 사진 뷰어·강아지 바텀시트처럼
+  //   **이미 떠 있는 Modal 위에서 열면 iOS가 띄우지 못한다** — 화면엔 안 보이는데 터치만 막혀
+  //   앱 전체가 멈춘 것처럼 됐다(iPhone 13 mini·iOS 27.2.1, 2026-11-21 실기기).
+  //   ActionSheetIOS는 맨 위 화면 위에 뜨므로 Modal 안에서도 열린다.
+  //   안드로이드는 버튼 3개 제한 때문에 자체 레이어를 그대로 쓴다(아래 ActionSheetState 주석).
+  if (Platform.OS === 'ios') {
+    return new Promise<number>(resolve => {
+      const destructive = actions
+        .map((a, i) => (a.destructive ? i : -1))
+        .filter(i => i >= 0);
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          title,
+          options: [...actions.map(a => a.label), cancelText],
+          cancelButtonIndex: actions.length,
+          destructiveButtonIndex: destructive.length ? destructive : undefined,
+        },
+        i => resolve(i >= 0 && i < actions.length ? i : -1),
+      );
+    });
   }
   return new Promise<number>(resolve => {
     useActionSheetStore.getState().open({ title, actions, cancelText, resolve });

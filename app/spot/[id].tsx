@@ -23,7 +23,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, FlatList,
   StyleSheet, Linking, Platform, Share, Modal, Pressable, Animated, Dimensions, Image,
 } from 'react-native';
-import { actionSheet, confirm } from '../../src/utils/dialog';
+import { actionSheet, afterModalClose, confirm } from '../../src/utils/dialog';
 import { toast } from '../../src/utils/toast';
 import { PHOTO } from '../../src/constants/messages';
 import { track, EVENT } from '../../src/utils/analytics';
@@ -352,7 +352,8 @@ export default function SpotDetailScreen() {
     ]);
     if (idx === 0 || idx === 1) {
       setSelectedDog(null);
-      router.push({
+      // 강아지 시트(Modal)가 다 닫힌 뒤 신고 화면을 띄운다 — afterModalClose 주석 참고
+      afterModalClose(() => router.push({
         pathname: '/report',
         params: {
           target_type: 'dog',
@@ -361,7 +362,7 @@ export default function SpotDetailScreen() {
           dog_name: dog.name,
           dog_avatar_url: dog.avatar_url ?? '',
         },
-      });
+      }));
     }
   }, [router]);
 
@@ -374,7 +375,12 @@ export default function SpotDetailScreen() {
         { label: '이 사진 신고하기', destructive: true },
       ]);
       if (idx === 0) {
-        router.push({ pathname: '/report', params: { target_type: 'checkin_photo', target_id: photo.photo_id } });
+        // 사진 뷰어(⋯)에서 왔으면 뷰어 Modal을 먼저 닫는다 — 열린 채 이동하면
+        // 신고 화면이 뷰어 **뒤에** 쌓여 보이지 않는다. 그리드 길게 누르기에서 왔으면 닫혀 있어 영향 없음.
+        const fromViewer = photoViewer.index !== null;
+        photoViewer.close();
+        const go = () => router.push({ pathname: '/report', params: { target_type: 'checkin_photo', target_id: photo.photo_id } });
+        if (fromViewer) afterModalClose(go); else go();
       }
       return;
     }
@@ -397,7 +403,7 @@ export default function SpotDetailScreen() {
     } catch (e: any) {
       toast.error('사진을 삭제하지 못했어요. 잠시 후 다시 시도해주세요');
     }
-  }, [router, serverDetail]);
+  }, [router, serverDetail, photoViewer.close, photoViewer.index]);
 
   // ⋯ 메뉴. 항목 수 제한이 없다 — 자체 액션시트로 옮겼기 때문.
   //   (예전엔 OS Alert을 썼는데 안드로이드는 버튼 3개까지라 4번째인 '취소'가 잘려나가
