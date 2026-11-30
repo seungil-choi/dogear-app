@@ -38,6 +38,10 @@ import { PHOTO_PREVIEW, PHOTO_COLUMNS, PHOTO_GAP } from '../../src/config/photoP
 import { DogCardFooter } from '../../src/components/dog/DogProfileCard';
 import type { Dog, PrivacySetting } from '../../src/types';
 import { severSocialSessions } from '@/lib/socialSession';
+import Constants from 'expo-constants';
+
+// 화면에 보이는 앱 버전 — app.json의 version을 그대로 읽는다(예전엔 '1.0.0'을 글자로 박아 1.1.0에서도 1.0.0으로 보였다).
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 
 const MAX_DOGS = 5;
 
@@ -266,7 +270,7 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          <Text style={s.versionText}>버전 1.0.0</Text>
+          <Text style={s.versionText}>버전 {APP_VERSION}</Text>
           <View style={{ height: Spacing[16] }} />
         </ScrollView>
       </SafeAreaView>
@@ -407,7 +411,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <Text style={s.versionText}>버전 1.0.0</Text>
+        <Text style={s.versionText}>버전 {APP_VERSION}</Text>
 
         <View style={{ height: Spacing[16] }} />
       </ScrollView>

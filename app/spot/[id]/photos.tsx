@@ -23,7 +23,7 @@ import { PhotoViewer } from '../../../src/components/common/PhotoViewer';
 import { usePhotoViewerState } from '../../../src/hooks/usePhotoViewerState';
 import { supabase } from '../../../src/lib/supabase';
 import { useAppStore } from '../../../src/store/useAppStore';
-import { actionSheet, confirm } from '../../../src/utils/dialog';
+import { actionSheet, afterModalClose, confirm } from '../../../src/utils/dialog';
 import { toast } from '../../../src/utils/toast';
 import { PHOTO } from '../../../src/constants/messages';
 
@@ -100,8 +100,16 @@ export default function SpotPhotosScreen() {
       return;
     }
     const idx = await actionSheet('사진', [{ label: '신고하기', destructive: true }]);
-    if (idx === 0) router.push(`/report?targetType=checkin_photo&targetId=${p.photo_id}` as never);
-  }, [router]);
+    if (idx !== 0) return;
+    // 뷰어(⋯)에서 왔으면 뷰어 Modal을 먼저 닫는다 — 열린 채 이동하면 신고 화면이 뒤에 가려진다.
+    const fromViewer = viewer.index !== null;
+    viewer.close();
+    // 신고 화면은 target_type/target_id(스네이크)만 읽는다. 예전 targetType/targetId로 보내면
+    // 대상이 비어 '신고 대상을 확인할 수 없어요'로 끝났다.
+    const go = () => router.push({ pathname: '/report', params: { target_type: 'checkin_photo', target_id: p.photo_id } });
+    // 뷰어(Modal)가 다 닫힌 뒤 띄운다 — afterModalClose 주석 참고
+    if (fromViewer) afterModalClose(go); else go();
+  }, [router, viewer.close, viewer.index]);
 
   const w = Dimensions.get('window').width;
   const cell = (w - Spacing[16] * 2 - Spacing[4] * (COLS - 1)) / COLS;

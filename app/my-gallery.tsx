@@ -34,13 +34,14 @@ import { PhotoViewer, photoViewerFooterStyles as pvf } from '../src/components/c
 import { usePhotoViewerState } from '../src/hooks/usePhotoViewerState';
 import { supabase } from '../src/lib/supabase';
 import { useAppStore } from '../src/store/useAppStore';
-import { actionSheet, confirm } from '../src/utils/dialog';
+import { actionSheet, confirm, MODAL_DISMISS_MS } from '../src/utils/dialog';
 import { toast } from '../src/utils/toast';
 import { PHOTO } from '../src/constants/messages';
 import type { VisibilityLevel } from '../src/types';
 
 const PAGE_SIZE = 30;
 const COLS = 3;
+/** 사진 뷰어(fade) Modal이 완전히 사라지기까지 — 그 뒤에야 iOS가 다음 Modal을 띄울 수 있다 */
 
 
 interface GalleryPhoto {
@@ -179,9 +180,18 @@ export default function MyGalleryScreen() {
       { label: '메모 수정' },
       { label: '사진 삭제', destructive: true },
     ]);
-    if (idx === 0) { setNoteDraft(p.note ?? ''); setEditing(p); }
+    if (idx === 0) {
+      // 메모 편집도 <Modal>이다. 뷰어(⋯)에서 왔으면 뷰어 Modal을 먼저 닫는다 —
+      // iOS는 Modal 위에 형제 Modal을 띄우지 못해 편집 창이 안 뜨고 터치만 막힌다.
+      //   닫히는 중(fade)에 띄워도 같은 이유로 실패하므로, 뷰어가 열려 있었으면 사라진 뒤에 연다.
+      const fromViewer = viewer.index !== null;
+      viewer.close();
+      setNoteDraft(p.note ?? '');
+      if (fromViewer) setTimeout(() => setEditing(p), MODAL_DISMISS_MS);
+      else setEditing(p);
+    }
     else if (idx === 1) await handleDelete(p);
-  }, [handleDelete]);
+  }, [handleDelete, viewer.close, viewer.index]);
 
   const w = Dimensions.get('window').width;
   const cell = (w - Spacing[16] * 2 - Spacing[4] * (COLS - 1)) / COLS;
