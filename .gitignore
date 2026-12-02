@@ -52,3 +52,6 @@ yarn-error.*
 
 # Supabase CLI 스크래치 (링크된 프로젝트 정보·CLI 버전 캐시)
 supabase/.temp/
+
+# Firebase 설정 — 공개 저장소에 올리지 않는다. 빌드에는 .easignore로 포함. 원본 백업: ../_secrets/google-services.json
+google-services.json

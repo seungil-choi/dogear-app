@@ -1,0 +1,57 @@
+# EAS 업로드 제외 목록 — .gitignore와 같되 google-services.json은 올린다(git에는 없음, 빌드에는 필요).
+# .easignore가 있으면 EAS는 .gitignore 대신 이 파일만 본다. .gitignore를 고치면 여기도 같이 고칠 것.
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# generated native folders
+/ios
+/android
+
+# 환경변수 — 실 키 포함 파일
+.env
+.env.production
+.env.local
+.env*.local
+.vercel
+
+# Supabase CLI 스크래치 (링크된 프로젝트 정보·CLI 버전 캐시)
+supabase/.temp/
