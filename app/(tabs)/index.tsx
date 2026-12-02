@@ -151,7 +151,8 @@ export default function HomeScreen() {
     // 동물병원·미용·호텔은 추천에서 뺀다. 가까워서 좋은 곳이 아니라
     // 필요할 때 찾는 곳이라, 거리순으로 들이밀면 방해만 된다.
     // (최근 간 곳·자주 가는 곳에는 그대로 나온다 — 그건 기록이지 추천이 아니다)
-    const pool = cards.filter(c => isRecommendableCategory(c.category));
+    // 반려견 동반 식당·카페·베이커리도 같은 이유로 뺀다(spotCategories.ts).
+    const pool = cards.filter(c => isRecommendableCategory(c.category, c.subcategory));
     if (pool.length === 0) return [];
 
     let center: { lat: number; lng: number } | null = null;

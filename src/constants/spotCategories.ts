@@ -10,6 +10,7 @@
  * 그래서 '시설이냐'와 '추천 대상이냐'를 하나로 묶지 않고 따로 둔다.
  */
 import type { SpotCategory } from '../types';
+import { petFriendlyFoodLabel } from '../utils/labels';
 
 /** 시설 — 영업하는 곳. 폐업·영업시간 같은 신선도 문제가 따라붙는다 */
 export const FACILITY_CATEGORIES: readonly SpotCategory[] = [
@@ -22,6 +23,14 @@ export const FACILITY_CATEGORIES: readonly SpotCategory[] = [
  */
 const NOT_RECOMMENDABLE: readonly SpotCategory[] = ['vet', 'pet_grooming', 'pet_boarding'];
 
-export function isRecommendableCategory(category: SpotCategory): boolean {
-  return !NOT_RECOMMENDABLE.includes(category);
+/**
+ * 반려견 동반 식당·카페·베이커리(category='pet_cafe' + 음식점 subcategory)도 추천에서 뺀다.
+ * 2,890곳이라 도심에선 가장 가까운 3칸을 식당이 다 차지해 산책지 추천이 사라진다.
+ * (2026-12-02 승일님 결정 — 지도·탐색·최근 간 곳에는 그대로 나온다)
+ * subcategory가 없는 진짜 애견 카페는 목적지라 계속 추천한다.
+ */
+export function isRecommendableCategory(category: SpotCategory, subcategory?: string | null): boolean {
+  if (NOT_RECOMMENDABLE.includes(category)) return false;
+  if (category === 'pet_cafe' && subcategory && petFriendlyFoodLabel[subcategory]) return false;
+  return true;
 }
